@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RollerCoin Kazanç Hesaplayıcı - CodeFather</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .creator-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+            z-index: 1000;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            margin-top: 50px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+
+        .calculator-card {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 18px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 18px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .crypto-btn {
+            padding: 18px 10px;
+            border: 3px solid #e0e0e0;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .crypto-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .crypto-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(245, 87, 108, 0.6);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 35px;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.4);
+        }
+
+        .result-card h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            word-break: break-all;
+        }
+
+        .result-label {
+            font-size: 16px;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        .rlt-card {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 35px;
+            border-radius: 25px;
+            color: white;
+            box-shadow: 0 15px 40px rgba(250, 112, 154, 0.4);
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 18px;
+            margin-top: 25px;
+            border-left: 6px solid #ff6b6b;
+        }
+
+        .highlight-box h3 {
+            color: #c92a2a;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .highlight-box p {
+            color: #495057;
+            line-height: 1.8;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+            
+            .result-value {
+                font-size: 24px;
+            }
+            
+            .crypto-grid {
+                grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            }
+
+            .creator-badge {
+                top: 10px;
+                right: 10px;
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+
+            .header {
+                margin-top: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="creator-badge">👨‍💻 CodeFather</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>⛏️ RollerCoin Kazanç Hesaplayıcı</h1>
+            <p>Günlük, Aylık ve Yıllık Kazancınızı Öğrenin!</p>
+        </div>
+
+        <div class="calculator-card">
+            <div class="input-group">
+                <label>💪 Sizin Gücünüz:</label>
+                <div class="input-row">
+                    <input type="number" id="totalPower" placeholder="Örnek: 150000" value="150000" step="0.001">
+                    <select id="totalPowerUnit">
+                        <option value="gh">Gh/s</option>
+                        <option value="th" selected>Th/s</option>
+                        <option value="ph">Ph/s</option>
+                        <option value="eh">Eh/s</option>
+                        <option value="zh">Zh/s</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>🌐 Network Gücü:</label>
+                <div class="input-row">
+                    <input type="number" id="networkPower" placeholder="Örnek: 200" value="200" step="0.1">
+                    <select id="networkPowerUnit">
+                        <option value="gh">Gh/s</option>
+                        <option value="th">Th/s</option>
+                        <option value="ph" selected>Ph/s</option>
+                        <option value="eh">Eh/s</option>
+                        <option value="zh">Zh/s</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>💎 Kripto Seçin:</label>
+            </div>
+
+            <div class="crypto-grid">
+                <button class="crypto-btn active" onclick="selectCrypto('btc', this)">₿ BTC</button>
+                <button class="crypto-btn" onclick="selectCrypto('doge', this)">Ð DOGE</button>
+                <button class="crypto-btn" onclick="selectCrypto('bnb', this)">💰 BNB</button>
+                <button class="crypto-btn" onclick="selectCrypto('matic', this)">🔷 MATIC</button>
+                <button class="crypto-btn" onclick="selectCrypto('trx', this)">⚡ TRX</button>
+                <button class="crypto-btn" onclick="selectCrypto('ton', this)">💎 TON</button>
+                <button class="crypto-btn" onclick="selectCrypto('sol', this)">☀️ SOL</button>
+                <button class="crypto-btn" onclick="selectCrypto('ltc', this)">Ł LTC</button>
+                <button class="crypto-btn" onclick="selectCrypto('rlt', this)">🎮 RLT</button>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateEarnings()">
+                🚀 Hesapla
+            </button>
+        </div>
+
+        <div id="results" class="results">
+            <!-- Crypto Earnings -->
+            <div class="result-card">
+                <h2>💰 <span id="cryptoName">BTC</span> Kazancı</h2>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-value" id="perBlock">-</div>
+                        <div class="result-label">Blok Başına (10dk)</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="hourly">-</div>
+                        <div class="result-label">Saatlik</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="daily">-</div>
+                        <div class="result-label">Günlük</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="weekly">-</div>
+                        <div class="result-label">Haftalık</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="monthly">-</div>
+                        <div class="result-label">Aylık</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="yearly">-</div>
+                        <div class="result-label">Yıllık</div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <span class="info-badge">Network Payınız: <span id="networkShare">-</span>%</span>
+                    <span class="info-badge">Blok Süresi: <span id="blockTime">10</span> dakika</span>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <h3>📊 Hesaplama Formülü</h3>
+                <p><strong>Blok Başına Kazanç:</strong> (Sizin Güç / Network Güç) × Block Reward</p>
+                <p><strong>Günlük Kazanç:</strong> Blok Başına × (1440 dakika / Blok Süresi)</p>
+                <p style="margin-top: 15px;"><strong>💡 Not:</strong> Bu hesaplama mevcut network gücüne göredir. Network gücü değiştikçe kazancınız da değişir. RLT için hesaplama oyun içi blok ödülüne göre yapılır (30 RLT/10dk).</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedCrypto = 'btc';
+
+        // Gerçek RollerCoin block reward verileri (2024)
+        const cryptoData = {
+            btc: {
+                name: 'BTC',
+                blockReward: 0.00001,
+                blockTime: 10 // dakika
+            },
+            doge: {
+                name: 'DOGE',
+                blockReward: 0.5,
+                blockTime: 10
+            },
+            bnb: {
+                name: 'BNB',
+                blockReward: 0.0002,
+                blockTime: 10
+            },
+            matic: {
+                name: 'MATIC',
+                blockReward: 0.02,
+                blockTime: 10
+            },
+            trx: {
+                name: 'TRX',
+                blockReward: 1,
+                blockTime: 10
+            },
+            ton: {
+                name: 'TON',
+                blockReward: 0.015,
+                blockTime: 10
+            },
+            sol: {
+                name: 'SOL',
+                blockReward: 0.003,
+                blockTime: 10
+            },
+            ltc: {
+                name: 'LTC',
+                blockReward: 0.001,
+                blockTime: 10
+            },
+            rlt: {
+                name: 'RLT',
+                blockReward: 30,
+                blockTime: 10
+            }
+        };
+
+        function selectCrypto(crypto, button) {
+            selectedCrypto = crypto;
+            
+            // Buton stillerini güncelle
+            document.querySelectorAll('.crypto-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            button.classList.add('active');
+        }
+
+        function calculateEarnings() {
+            const totalPower = parseFloat(document.getElementById('totalPower').value) || 0;
+            const totalPowerUnit = document.getElementById('totalPowerUnit').value;
+            const networkPower = parseFloat(document.getElementById('networkPower').value) || 0;
+            const networkPowerUnit = document.getElementById('networkPowerUnit').value;
+
+            if (totalPower <= 0 || networkPower <= 0) {
+                alert('⚠️ Lütfen geçerli değerler girin!');
+                return;
+            }
+
+            // Güç birimlerini Ph/s'ye çevir
+            const convertToPh = (value, unit) => {
+                const conversions = {
+                    'gh': value / 1000000,      // Gh -> Ph
+                    'th': value / 1000,         // Th -> Ph
+                    'ph': value,                // Ph -> Ph
+                    'eh': value * 1000,         // Eh -> Ph
+                    'zh': value * 1000000       // Zh -> Ph
+                };
+                return conversions[unit];
+            };
+
+            const totalPowerPh = convertToPh(totalPower, totalPowerUnit);
+            const networkPowerPh = convertToPh(networkPower, networkPowerUnit);
+
+            const crypto = cryptoData[selectedCrypto];
+            
+            // Network payını hesapla
+            const networkShare = (totalPowerPh / networkPowerPh) * 100;
+            
+            // Blok başına kazanç (RollerCoin formülü)
+            const perBlockReward = (totalPowerPh / networkPowerPh) * crypto.blockReward;
+            
+            // Günde kaç blok var? (1440 dakika / blok süresi)
+            const blocksPerDay = 1440 / crypto.blockTime;
+            
+            // Zaman bazlı kazançlar
+            const hourlyReward = perBlockReward * (60 / crypto.blockTime);
+            const dailyReward = perBlockReward * blocksPerDay;
+            const weeklyReward = dailyReward * 7;
+            const monthlyReward = dailyReward * 30;
+            const yearlyReward = dailyReward * 365;
+
+            // Sonuçları göster
+            document.getElementById('cryptoName').textContent = crypto.name;
+            document.getElementById('networkShare').textContent = networkShare.toFixed(8);
+            document.getElementById('blockTime').textContent = crypto.blockTime;
+            
+            // Crypto kazançları - farklı decimal'ler için akıllı format
+            const formatValue = (value) => {
+                if (value >= 1) return value.toFixed(4);
+                if (value >= 0.001) return value.toFixed(6);
+                return value.toFixed(8);
+            };
+
+            document.getElementById('perBlock').textContent = formatValue(perBlockReward);
+            document.getElementById('hourly').textContent = formatValue(hourlyReward);
+            document.getElementById('daily').textContent = formatValue(dailyReward);
+            document.getElementById('weekly').textContent = formatValue(weeklyReward);
+            document.getElementById('monthly').textContent = formatValue(monthlyReward);
+            document.getElementById('yearly').textContent = formatValue(yearlyReward);
+
+            // Sonuçları göster
+            document.getElementById('results').classList.add('show');
+            
+            // Sonuçlara scroll
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
